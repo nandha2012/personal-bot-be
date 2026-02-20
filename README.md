@@ -1,60 +1,102 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# Personal Bot Backend
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+A NestJS backend application for Google OAuth authentication and Google Drive integration with PostgreSQL database.
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+## Prerequisites
 
-## Description
+- Node.js 18+
+- Docker and Docker Compose
+- Google OAuth credentials
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+## Setup
 
-## Project setup
-
+1. **Clone and install dependencies:**
 ```bash
-$ yarn install
+npm install
 ```
 
-## Compile and run the project
-
+2. **Start PostgreSQL with Docker:**
 ```bash
-# development
-$ yarn run start
-
-# watch mode
-$ yarn run start:dev
-
-# production mode
-$ yarn run start:prod
+docker-compose up -d
 ```
 
-## Run tests
+3. **Setup environment variables:**
+```bash
+cp .env.example .env
+# Edit .env with your Google OAuth credentials
+```
+
+4. **Setup database:**
+```bash
+# Generate Prisma client
+npx prisma generate
+
+# Run migrations
+npx prisma migrate dev --name init
+```
+
+5. **Start the application:**
+```bash
+# Development mode
+npm run start:dev
+
+# Production mode
+npm run build
+npm run start:prod
+```
+
+## Database
+
+The application uses PostgreSQL running in Docker on port `5477` (forwarded from container port `5432`).
+
+### Database Commands
 
 ```bash
-# unit tests
-$ yarn run test
+# View database in Prisma Studio
+npx prisma studio
 
-# e2e tests
-$ yarn run test:e2e
+# Reset database
+npx prisma migrate reset
 
-# test coverage
-$ yarn run test:cov
+# Deploy migrations (production)
+npx prisma migrate deploy
+```
+
+## API Endpoints
+
+- `GET /auth/google` - Initiate Google OAuth flow
+- `GET /auth/google/callback` - Handle OAuth callback
+- `GET /drive/files` - List Google Drive files (requires authentication)
+
+## Docker
+
+### Run with Docker Compose (Database only)
+```bash
+docker-compose up -d postgres
+```
+
+### Build and run the app with Docker
+```bash
+# Build image
+docker build -t personal-bot-be .
+
+# Run container
+docker run -p 4000:4000 --env-file .env personal-bot-be
+```
+
+## Development
+
+```bash
+# Start with hot reload
+npm run start:dev
+
+# Run tests
+npm test
+npm run test:e2e
+
+# Lint and format
+npm run lint
+npm run format
 ```
 
 ## Deployment
